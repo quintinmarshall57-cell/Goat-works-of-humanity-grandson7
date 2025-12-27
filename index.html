@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GOAT WORK OF HUMANITY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000;color:#fff;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px;position:fixed;width:100%;background:#000;z-index:10}
+.brand{color:red;font-size:36px}
+nav span{margin-left:25px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;padding:130px 25px}
+.card{border:1px solid #222;padding:12px;transition:0.3s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:340px;object-fit:cover}
+button{width:100%;padding:14px;background:red;border:none;color:#fff;font-size:16px;cursor:pointer}
+.cart{position:fixed;right:0;top:0;width:340px;height:100%;background:#111;overflow:auto;display:none;padding:15px}
+.cart img{width:70px}
+.admin{display:none;padding:140px 25px;border-top:1px solid #222}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;background:#000;color:#fff;border:1px solid #444}
+.countdown{text-align:center;font-size:26px;padding-top:90px}
+.footer{padding:40px;text-align:center;border-top:1px solid #222}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">GOAT WORK OF HUMANITY</div>
+ <nav>
+  <span onclick="toggleCart()">CART</span>
+  <span onclick="adminLogin()">ADMIN</span>
+ </nav>
+</header>
+
+<div class="countdown" id="timer"></div>
+
+<section class="grid" id="shop"></section>
+
+<section class="cart" id="cart"></section>
+
+<section class="admin" id="admin">
+<h2>ADMIN CONTROL</h2>
+<p>FULL CONTROL: ADD, EDIT, DELETE PRODUCTS</p>
+<input id="name" placeholder="PRODUCT NAME">
+<input id="price" placeholder="PRICE">
+<textarea id="desc" placeholder="DESCRIPTION"></textarea>
+<input type="file" id="front">
+<input type="file" id="back">
+<input placeholder="SIZES (S,M,L,XL)" id="sizes">
+<button onclick="add()">ADD PRODUCT</button>
+</section>
+
+<div class="footer">
+<h3>FOLLOW US</h3>
+<p>INSTAGRAM: @BALLIN4REAL</p>
+<p>ALL SALES FINAL</p>
+</div>
+
+<script>
+const ADMIN_PASS="GOAT123";
+let products=JSON.parse(localStorage.products||"[]");
+let cart=[];
+
+function render(){
+ shop.innerHTML="";
+ products.forEach((p,i)=>{
+  shop.innerHTML+=`
+   <div class="card">
+    <img src="${p.front}" onclick="this.src=this.src===p.front?p.back:p.front">
+    <h3>${p.name}</h3>
+    <p>${p.desc||""}</p>
+    <p>$${p.price}</p>
+    <select id="s${i}">${p.sizes.map(s=>`<option>${s}</option>`).join("")}</select>
+    <button onclick="addCart(${i})">ADD TO CART</button>
+   </div>`;
+ });
+}
+
+function addCart(i){
+ cart.push({...products[i],size:document.getElementById("s"+i).value});
+ drawCart();
+}
+
+function drawCart(){
+ cart.style.display="block";
+ cart.innerHTML="<h2>CART</h2>";
+ let total=0;
+ cart.forEach((c,i)=>{
+  total+=Number(c.price);
+  cart.innerHTML+=`
+   <div>
+    <img src="${c.front}">
+    ${c.name} (${c.size}) - $${c.price}
+    <button onclick="cart.splice(${i},1);drawCart()">REMOVE</button>
+   </div>`;
+ });
+ cart.innerHTML+=`<h3>TOTAL: $${total}</h3><button onclick="checkout()">CHECKOUT</button>`;
+}
+
+function checkout(){
+ alert("ENTER SHIPPING INFO NEXT");
+ window.location="https://cash.app/$givememoneyeveryday";
+}
+
+function toggleCart(){
+ cart.style.display=cart.style.display==="block"?"none":"block";
+}
+
+function adminLogin(){
+ let p=prompt("ADMIN PASSWORD");
+ if(p===ADMIN_PASS) admin.style.display="block";
+}
+
+function add(){
+ let f=new FileReader(),b=new FileReader();
+ f.onload=()=>{
+  b.onload=()=>{
+   products.push({
+    name:name.value.toUpperCase(),
+    price:price.value,
+    desc:desc.value,
+    front:f.result,
+    back:b.result,
+    sizes:sizes.value.split(",")
+   });
+   localStorage.products=JSON.stringify(products);
+   render();
+  };
+  b.readAsDataURL(back.files[0]);
+ };
+ f.readAsDataURL(front.files[0]);
+}
+
+function countdown(){
+ let d=new Date("2025-12-31").getTime();
+ setInterval(()=>{
+  let t=d-Date.now();
+  timer.innerText=t>0?"NEXT DROP IN "+Math.floor(t/86400000)+" DAYS":"DROP LIVE";
+ },1000);
+}
+
+render();countdown();
+</script>
+</body>
+</html>
